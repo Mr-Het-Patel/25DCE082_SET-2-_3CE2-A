@@ -1,0 +1,68 @@
+package kitchen.model;
+
+public abstract class Counter implements Runnable {
+
+    String name;
+    String[] items;
+    DaySales sales;
+
+    int bills = 0;
+    int rejected = 0;
+    int amount = 0;
+
+    public Counter(String name, String[] items, DaySales sales) {
+
+        this.name = name;
+        this.items = items;
+        this.sales = sales;
+    }
+
+    public abstract int extraCharge();
+
+    public void run() {
+
+        for (int i = 0; i < items.length; i++) {
+            try {
+
+                int price = Menu.price(items[i]);
+                price = price + extraCharge();
+
+                Thread.sleep(50);
+
+                int bill = sales.issueBill(price);
+
+                bills++;
+                amount = amount + price;
+
+                System.out.println(String.format("B%02d", bill) + " "+ name + " " + items[i] + " Rs. " + price);
+            }
+            catch (ItemUnavailableException e) {
+
+                rejected++;
+
+                System.out.println(name + " rejected: " + e.getMessage());
+
+            }
+            catch (InterruptedException e) {
+
+                return;
+            }
+        }
+    }
+
+    public String getName(){
+        return name;
+    }
+
+    public int getBills(){
+        return bills;
+    }
+
+    public int getRejected(){
+        return rejected;
+    }
+
+    public int getAmount(){
+        return amount;
+    }
+}
